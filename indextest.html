@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <!-- Buang maximum-scale supaya tak terlalu ketat, tapi kekalkan user-scalable=no utk apps feel -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Untuk Awak 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            /* Tukar dari height tetap kepada min-height supaya boleh memanjang ikut content */
+            min-height: 100vh;
+            min-height: 100dvh; 
+            background-color: #fff0f5; 
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23f472b6' fill-opacity='0.25' font-family='Arial' font-size='16' text-anchor='middle'%3E%3Ctext x='20' y='25'%3E%E2%99%A5%3C/text%3E%3Ctext x='60' y='65'%3E%E2%99%A5%3C/text%3E%3Ctext x='60' y='25'%3E%E2%9C%A8%3C/text%3E%3Ctext x='20' y='65'%3E%E2%9C%A8%3C/text%3E%3Ctext x='40' y='45'%3E%E2%9C%BF%3C/text%3E%3C/g%3E%3C/svg%3E");
+            color: #831843;
+            
+            /* Benarkan scroll menegak (Y), tapi halang scroll melintang (X) */
+            overflow-x: hidden;
+            overflow-y: auto; 
+            
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none; 
+            -webkit-user-select: none;   
+            user-select: none;           
+        }
+
+        /* FASA 1: KAMERA */
+        #seksyen-kamera {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            transition: opacity 0.5s ease;
+        }
+
+        .kamera-svg {
+            width: 180px;
+            height: auto;
+            fill: #f472b6;
+            filter: drop-shadow(0 10px 15px rgba(244, 114, 182, 0.4));
+            animation: float 3s ease-in-out infinite;
+            margin-bottom: 30px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .btn-tangkap {
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(190, 24, 93, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-tangkap:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 10px rgba(190, 24, 93, 0.4);
+        }
+
+        /* EFEK FLASH KELIP PUTIH */
+        #flash-putih {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease-out;
+        }
+
+        #flash-putih.aktif {
+            opacity: 1;
+        }
+
+        /* FASA 2: POLAROID (Scrollable Section) */
+        #seksyen-polaroid {
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            z-index: 40;
+            width: 100%;
+            /* Tambah padding atas dan bawah supaya bila scroll tak langgar tepi fon */
+            padding: 60px 20px 80px 20px; 
+        }
+
+        .polaroid-frame {
+            background: white;
+            padding: 15px 15px 35px 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-radius: 5px;
+            transform: translateY(-50px) scale(0.9);
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+            width: 100%;
+            max-width: 320px; /* Lebarkan sikit frame */
+        }
+
+        .polaroid-frame.tunjuk {
+            transform: translateY(0) scale(1) rotate(-2deg); /* Kurangkan sikit senget supaya tak pelik bila panjang */
+            opacity: 1;
+        }
+
+        .gambar-bekas {
+            width: 100%;
+            height: 380px; /* Ngam untuk GIF panjang */
+            background: #e5e7eb; 
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 2px;
+        }
+
+        .gambar-gif {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            opacity: 0; 
+            transition: opacity 3s ease; 
+        }
+
+        .gambar-gif.cuci {
+            opacity: 1;
+        }
+
+        /* Kertas Ayat di bawah Polaroid */
+        .kertas-ayat {
+            margin-top: 40px; 
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(244, 114, 182, 0.2);
+            border: 1px solid #fbcfe8;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .kertas-ayat.tunjuk {
+            opacity: 1;
+        }
+
+        .ayat-manis {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem; 
+            font-weight: 600;
+            color: #9d174d;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .kursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #9d174d;
+            animation: blink 0.8s infinite;
+            margin-left: 3px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="flash-putih"></div>
+
+    <!-- FASA 1: KAMERA AWAL -->
+    <div id="seksyen-kamera">
+        <svg class="kamera-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="30" width="80" height="55" rx="10" fill="#fbcfe8" stroke="#be185d" stroke-width="3"/>
+            <rect x="35" y="20" width="30" height="15" rx="5" fill="#fbcfe8" stroke="#be185d" stroke-width="3"/>
+            <circle cx="50" cy="57" r="20" fill="#fff0f5" stroke="#be185d" stroke-width="4"/>
+            <circle cx="50" cy="57" r="10" fill="#be185d" opacity="0.8"/>
+            <circle cx="20" cy="40" r="4" fill="#be185d"/>
+            <rect x="70" y="35" width="10" height="5" rx="2" fill="#be185d"/>
+        </svg>
+
+        <button class="btn-tangkap" onclick="tangkapGambar()">
+            <span>📸</span> Tangkap Gambar
+        </button>
+    </div>
+
+    <!-- FASA 2: POLAROID & AYAT (Boleh scroll) -->
+    <div id="seksyen-polaroid">
+        <div class="polaroid-frame" id="bingkai-polaroid">
+            <div class="gambar-bekas">
+                <!-- GAMBAR GIF KAU KAT SINI -->
+                <img src="aleesya.gif" alt="Gambar Kita" class="gambar-gif" id="gambar-kita">
+            </div>
+            <!-- Teks bawah polaroid -->
+            <div style="font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: #4c0519; text-align: center; margin-top: 15px;">
+                Untuk Aleesya ✨
+            </div>
+        </div>
+
+        <div class="kertas-ayat" id="kertas-mesej">
+            <div class="ayat-manis" id="ruang-mesej"></div>
+        </div>
+    </div>
+
+    <!-- AUDIO LAGU -->
+    <audio id="bg-lagu" src="lagualeesya.mp3" loop preload="auto"></audio>
+
+    <script>
+        const mesejPenuh = "Senyuman awak macam gambar ni, sentiasa manis dan buat hari saya ceria.\n\nTerima kasih sebab hadir dalam hidup saya. Saya cuma nak awak tahu yang awak sangat istimewa untuk saya.\n\nKalau awak rasa dunia ni kejam untuk awak, saya ada pertahankan awak.\n\nKalau awak rasa awak tak ada bahu nak bersandar, gunalah bahu saya.\n\nPerasaan saya ni bukan main main dah. Saya faham perasaan awak bila disakiti.\n\nSaya minta maaf kalau sepanjang perkenalan ni ada benda yang tak kena.\n\nWalau apa pun cara awak,just be yourself. Saya terima awak sepenuh hati saya.\n\nDan saya akan buktikan yang saya lelaki yang akan jaga awak betul betul.\n\nJaga diri elok-elok tau! 💖";
+
+        function tangkapGambar() {
+            let audioLagu = document.getElementById('bg-lagu');
+            audioLagu.play().catch(e => console.log("Lagu tak dapat play: " + e));
+
+            let flash = document.getElementById('flash-putih');
+            let kamera = document.getElementById('seksyen-kamera');
+            let polaroid = document.getElementById('seksyen-polaroid');
+            let bingkai = document.getElementById('bingkai-polaroid');
+            let gambar = document.getElementById('gambar-kita');
+            let kertasMesej = document.getElementById('kertas-mesej');
+
+            // 1. Tunjuk flash putih
+            flash.classList.add('aktif');
+            
+            setTimeout(() => {
+                // 2. Hilangkan kamera, munculkan bahagian polaroid (skrin mula boleh scroll)
+                kamera.style.display = 'none';
+                polaroid.style.display = 'flex';
+                flash.classList.remove('aktif');
+
+                // 3. Gerakkan polaroid masuk frame
+                setTimeout(() => {
+                    bingkai.classList.add('tunjuk');
+                    
+                    // Auto-scroll ke atas sikit supaya polaroid nampak penuh lepas dia muncul
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                    // 4. Proses cuci gambar (fade in)
+                    setTimeout(() => {
+                        gambar.classList.add('cuci');
+
+                        // 5. Tunjukkan kotak ayat dan mula menaip
+                        setTimeout(() => {
+                            kertasMesej.classList.add('tunjuk');
+                            setTimeout(() => taipAyat(mesejPenuh, 0), 500);
+                        }, 2000); 
+
+                    }, 1000); 
+
+                }, 100);
+
+            }, 200); 
+        }
+
+        let ruangMesej = document.getElementById('ruang-mesej');
+        
+        function taipAyat(ayat, i) {
+            if (i < ayat.length) {
+                let paparanSementera = ayat.substring(0, i + 1).replace(/\n/g, '<br>');
+                ruangMesej.innerHTML = paparanSementera + '<span class="kursor"></span>';
+                
+                // Bila ayat ditaip makin panjang ke bawah, automatik scroll ke bawah sikit-sikit
+                if (i % 15 === 0) { // Check setiap 15 huruf
+                    window.scrollBy({ top: 10, behavior: 'smooth' });
+                }
+                
+                setTimeout(() => taipAyat(ayat, i + 1), 60);
+            } else {
+                ruangMesej.innerHTML = ayat.replace(/\n/g, '<br>') + '<span class="kursor"></span>';
+                // Lepas habis taip, scroll ke kotak surat sepenuhnya
+                document.getElementById('kertas-mesej').scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+        }
+    </script>
+
+</body>
+</html>
